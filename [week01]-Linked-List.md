@@ -1,3 +1,5 @@
+[week01] Linked List
+
 # 연결 리스트 Linked List
 ## 연결 리스트란?
 데이터와 링크로 구성된 노드를 이용하여 메모리에 저장된 순서와 상관없이 연결된 데이터 구조를 말한다. 연결 리스트에는 크게 세가지의 종류가 있다.  
@@ -48,9 +50,225 @@
 
 <br/>
 
-## 연결 리스트 만들기
+## 연결 리스트 구현하기
+### 노드 클래스 구현하기
+다음과 같은 방법들로 노드 클래스를 구현할 수 있다.
+```swift
+class Node<T> {
+    var data: T
+    var next: Node<T>?
+    
+    init(data: T, next: Node<T>? = nil) {
+        self.data = data
+        self.next = next
+    }
+}
+```
+```swift
+class Node<T> {
+    var data: T
+    var next: Node<T>?
+    
+    init(data: T) {
+    self.data = data
+    self.next = nil
+    }
+}
+```
+
+우선 데이터의 타입이 국한되지 않도록 <T>를 사용해주었다. [T에 대해 더 알고 싶다면 클릭.](https://babbab2.tistory.com/136) 그리고 데이터와 링크를 각각 ```data```와 ```next```로 명명하였다. ```next```는 다음 Node를 가리키기 위한 변수이다. 이때, 꼬리가 기리키는 것이 nil이기 때문에 ```next```의 타입은 옵셔널을 가진다. 
+    
+```swift
+let node1 = Node(data: 3)
+let node2 = Node(data: 2)
+let node3 = Node(data: 0)
+```
+node1, 2, 3을 지정하고 data값을 주었다.
+    
+```swift
+node1.next = node2
+node2.next = node3
+```
+위와 같은 방법을 통해서 node1, 2, 3 사이의 연결성을 만들었다.
+    
+<details>
+<summary>node 사이의 연결성 보여주기</summary>
+
+```swift
+extension Node: CustomStringConvertible {
+    var description: String {
+        guard let next = next else {
+            return "\(data)"
+        }
+        return "\(data) ->" + String(describing: next) + " "
+    }
+}
+    
+print(node1)  //3 ->2 ->0  
+```
+
+</details>
+    
+
+### 연결 리스트 구조 구현하기
+
+```swift
+struct LinkedList<T> {
+    var head: Node<T>?
+    var tail: Node<T>?
+
+    var isEmpty: Bool {
+        return head == nil
+    }
+
+    init() { }
+}
+
+let list = LinkedList<Int>()
+```
+    
+### Push 구현하기
+    
+![](https://i.imgur.com/5JcCwDg.png)
+![](https://i.imgur.com/UTLw8dD.png)
+원래 선두였던 B 앞에 A가 붙으면서 A가 선두가 된다. Push 작업은 Head가 있던 자리에 새로운 값을 밀어넣어 새 노드에 값을 할당한다.
+
+```swift
+struct LinkedList<T> {
+    var head: Node<T>?
+    var tail: Node<T>?
+
+    var isEmpty: Bool {
+        return head == nil
+    }
+
+    mutating func push(_ data: T) {
+        head = Node(data: data, next: head)
+        if tail == nil {
+            tail = head
+        }
+    }
+    
+    init() { }
+}
+```
+위와 같은 방식으로 push를 struct 안에 정의할 수 있다.
+    
+<details>
+<summary>node 사이의 연결성 보여주기</summary>
+    
+```swift
+extension LinkedList: CustomStringConvertible {
+    var description: String {
+        guard let head = head else {
+            return "Empty List"
+        }
+        return String(describing: head)
+    }
+}
+```
+</details>
+    
+
+```swift
+var list = LinkedList<Int>()
+list.push(9)
+list.push(6)
+list.push(320)
+
+print(list)  //320 ->6 ->9
+
+```
+그리고 이렇게 9, 6, 320을 push해주면 320 ->6 -> 9의 순서로 출력이 된다. 9, 6, 320의 순서로 Head쪽에서 밀고들어온 것을 알 수 있다. 그리고 최종적으로 push한 320이 Head가 된다.
+    
+<br/>
+    
+### Append 구현하기
+![](https://i.imgur.com/sDjZj5I.png)
+![](https://i.imgur.com/iV1AHu2.png)
+원래 마지막이었던 C 뒤에 D가 붙으면서 D가 마지막이 된다. Append 작업은 Tail이 있던 자리에 새로운 값을 밀어넣어 새 노드에 값을 할당한다.
+    
+```swift
+struct LinkedList<T> {
+    var head: Node<T>?
+    var tail: Node<T>?
+
+    var isEmpty: Bool {
+        return head == nil
+    }
+
+    mutating func push(_ data: T) {
+        head = Node(data: data, next: head)
+        if tail == nil {
+            tail = head
+        }
+    }
+    
+    mutating func append(_ data: T) {
+        guard !isEmpty else {
+            push(data)
+            return
+        }
+        let node = Node(data: data)
+        tail!.next = node
+        tail = node
+    }
+    
+    init() { }
+}
+```
+    
+<details>
+<summary>node 사이의 연결성 보여주기</summary>
+    
+```swift
+extension LinkedList: CustomStringConvertible {
+    var description: String {
+        guard let head = head else {
+            return "Empty List"
+        }
+        return String(describing: head)
+    }
+}
+```
+</details>
+    
+```swift
+var list = LinkedList<Int>()
+list.push(9)
+list.push(6)
+list.push(320)
+list.append(28)
+list.append(96)
 
 
+print(list)  //320 ->6 ->9 ->28 ->96
+```
+그리고 이렇게 28, 96을 append해주면 320 ->6 -> 9 ->28 ->96의 순서로 출력이 된다. 28, 96의 순서로 Tail쪽에서 밀고들어온 것을 알 수 있다. 그리고 최종적으로 append한 96이 Tail이 된다.
+    
+    
+<br/>
+    
+### Insert 구현하기
+ㅁ
+    
+<br/>
+    
+### Pop 구현하기
+ㅁ
+    
+<br/>
+    
+### Remove Last 구현하기
+ㅁ
+    
+<br/>
+    
+### Remove After 구현하기
+ㅁ
+
+<br/>
+    
 ## 같이 해볼 활동
 
 <수정중..>
@@ -58,7 +276,6 @@
 
 
 참조
-
 [Swift) 단방향 연결 리스트(LinkedList) 구현 해보기](https://babbab2.tistory.com/86)
 
 [swift로 구현한 연결리스트(Linked List)](https://gimjinging.tistory.com/90)
