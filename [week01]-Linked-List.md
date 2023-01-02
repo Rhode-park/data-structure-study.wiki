@@ -131,6 +131,7 @@ let list = LinkedList<Int>()
     
 ![](https://i.imgur.com/5JcCwDg.png)
 ![](https://i.imgur.com/UTLw8dD.png)
+    
 원래 선두였던 B 앞에 A가 붙으면서 A가 선두가 된다. Push 작업은 Head가 있던 자리에 새로운 값을 밀어넣어 새 노드에 값을 할당한다.
 
 ```swift
@@ -186,6 +187,7 @@ print(list)  //320 ->6 ->9
 ### Append 구현하기
 ![](https://i.imgur.com/sDjZj5I.png)
 ![](https://i.imgur.com/iV1AHu2.png)
+    
 원래 마지막이었던 C 뒤에 D가 붙으면서 D가 마지막이 된다. Append 작업은 Tail이 있던 자리에 새로운 값을 밀어넣어 새 노드에 값을 할당한다.
     
 ```swift
@@ -203,6 +205,91 @@ struct LinkedList<T> {
             tail = head
         }
     }
+    
+    //여기서부터
+    mutating func append(_ data: T) {
+        guard !isEmpty else {
+            push(data)
+            return
+        }
+        let node = Node(data: data)
+        tail!.next = node
+        tail = node
+    }
+    //여기까지
+    
+    init() { }
+}
+```
+    
+<details>
+<summary>node 사이의 연결성 보여주기</summary>
+    
+```swift
+extension LinkedList: CustomStringConvertible {
+    var description: String {
+        guard let head = head else {
+            return "Empty List"
+        }
+        return String(describing: head)
+    }
+}
+```
+</details>
+    
+```swift
+var list = LinkedList<Int>()
+list.push(9)
+list.push(6)
+list.push(320)
+list.append(28)
+list.append(96)
+
+
+print(list)  //320 ->6 ->9 ->28 ->96
+```
+그리고 이렇게 28, 96을 append해주면 320 ->6 -> 9 ->28 ->96의 순서로 출력이 된다. 28, 96의 순서로 Tail쪽에서 밀고들어온 것을 알 수 있다. 그리고 최종적으로 append한 96이 Tail이 된다.
+    
+    
+<br/>
+    
+### Insert 구현하기    
+![](https://i.imgur.com/ObfJ4mq.png)
+
+특정 노드 뒤에 노드를 삽입하는 것이다.
+    
+```swift
+struct LinkedList<T> {
+    var head: Node<T>?
+    var tail: Node<T>?
+
+    var isEmpty: Bool {
+        return head == nil
+    }
+
+    mutating func push(_ data: T) {
+        head = Node(data: data, next: head)
+        if tail == nil {
+            tail = head
+        }
+    }
+    
+    //여기서부터
+    func node(at index: Int) -> Node<T>? {
+        var currentIndex = 0
+        var currentNode = head
+        
+        while(currentNode != nil && currentIndex < index) {
+            currentNode = currentNode?.next
+            currentIndex += 1
+        }
+        return currentNode
+    }
+    
+    func insert(_ data: T, after node: Node<T>) {
+        node.next = Node(data: data, next: node.next)
+    }
+    //여기까지
     
     mutating func append(_ data: T) {
         guard !isEmpty else {
@@ -241,26 +328,123 @@ list.push(320)
 list.append(28)
 list.append(96)
 
+let middleNode = list.node(at: 1)!
 
-print(list)  //320 ->6 ->9 ->28 ->96
+list.insert(999, after: middleNode)
+
+
+print(list)  //320 ->6 ->999 ->9 ->28 ->96
 ```
-그리고 이렇게 28, 96을 append해주면 320 ->6 -> 9 ->28 ->96의 순서로 출력이 된다. 28, 96의 순서로 Tail쪽에서 밀고들어온 것을 알 수 있다. 그리고 최종적으로 append한 96이 Tail이 된다.
-    
-    
-<br/>
-    
-### Insert 구현하기
-ㅁ
+
+1번째 노드인 6 뒤에 999가 삽입된 것을 볼 수 있다.
     
 <br/>
     
 ### Pop 구현하기
-ㅁ
+![](https://i.imgur.com/UTLw8dD.png)
+![](https://i.imgur.com/5JcCwDg.png)
+    
+원래 선두였던 A가 사라지고 그 다음 노드인 B가 Head가 된다. 
+    
+```swift
+struct LinkedList<T> {
+    var head: Node<T>?
+    var tail: Node<T>?
+
+    var isEmpty: Bool {
+        return head == nil
+    }
+
+    mutating func push(_ data: T) {
+        head = Node(data: data, next: head)
+        if tail == nil {
+            tail = head
+        }
+    }
+    
+    func node(at index: Int) -> Node<T>? {
+        var currentIndex = 0
+        var currentNode = head
+        
+        while(currentNode != nil && currentIndex < index) {
+            currentNode = currentNode?.next
+            currentIndex += 1
+        }
+        return currentNode
+    }
+    
+    func insert(_ data: T, after node: Node<T>) {
+        node.next = Node(data: data, next: node.next)
+    }
+    
+    //여기서부터
+    mutating func append(_ data: T) {
+        guard !isEmpty else {
+            push(data)
+            return
+        }
+        let node = Node(data: data)
+        tail!.next = node
+        tail = node
+    }
+    //여기까지
+    
+    mutating func pop() -> T? {
+        defer {
+            head = head?.next
+            if isEmpty {
+                tail = nil
+            }
+        }
+        return head?.data
+    }
+    
+    init() { }
+}
+```
+    
+<details>
+<summary>node 사이의 연결성 보여주기</summary>
+    
+```swift
+extension LinkedList: CustomStringConvertible {
+    var description: String {
+        guard let head = head else {
+            return "Empty List"
+        }
+        return String(describing: head)
+    }
+}
+```
+</details>
+    
+```swift
+var list = LinkedList<Int>()
+list.push(9)
+list.push(6)
+list.push(320)
+list.append(28)
+list.append(96)
+
+let middleNode = list.node(at: 1)!
+
+list.insert(999, after: middleNode)
+
+list.pop()
+
+
+print(list)  //6 ->999 ->9 ->28 ->96
+```
+Head였던 320이 사라지고 6이 Head가 된 것을 볼 수 있다.
+    
     
 <br/>
     
 ### Remove Last 구현하기
-ㅁ
+![](https://i.imgur.com/iV1AHu2.png)
+![](https://i.imgur.com/sDjZj5I.png)
+    
+원래 마지막이었던 D가 사라지고 C가 Tail이 된다.
     
 <br/>
     
@@ -270,14 +454,29 @@ print(list)  //320 ->6 ->9 ->28 ->96
 <br/>
     
 ## 같이 해볼 활동
+#### Step01: 노드 클래스 구현하기
+ - push, append를 사용하지 않고 노드 클래스를 만들어보세요!
+ - "2 -> 0 -> 2 -> 3 -> 0 -> 1 -> 0 -> 4"가 출력되도록 해보세요!
+    
+#### Step02: push, append, insert 사용하여 노드 클래스 구현하기
+ - push, append, insert만을 사용해서 노드 클래스를 만들어보세요!
+ - "2 -> 0 -> 2 -> 3 -> 0 -> 1 -> 0 -> 4"가 출력되도록 해보세요!
 
+#### Step03: pop, remove 사용하여 노드 클래스 구현하기
+ - pop을 사용해서 step02의 노드 클래스를 수정해보세요!
+ - "2 -> 3 -> 0 -> 1"가 출력되도록 해보세요!
+
+#### Step04: 
+ - 으아아
+
+    
 <수정중..>
 
 
 
 참조
 [Swift) 단방향 연결 리스트(LinkedList) 구현 해보기](https://babbab2.tistory.com/86)
-
+    
 [swift로 구현한 연결리스트(Linked List)](https://gimjinging.tistory.com/90)
 
 [[Swift] Linked List 구현](https://taeminator1.tistory.com/36)
