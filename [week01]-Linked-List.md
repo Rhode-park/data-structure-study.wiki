@@ -64,17 +64,6 @@ class Node<T> {
     }
 }
 ```
-```swift
-class Node<T> {
-    var data: T
-    var next: Node<T>?
-    
-    init(data: T) {
-    self.data = data
-    self.next = nil
-    }
-}
-```
 
 우선 데이터의 타입이 국한되지 않도록 <T>를 사용해주었다. [T에 대해 더 알고 싶다면 클릭.](https://babbab2.tistory.com/136) 그리고 데이터와 링크를 각각 ```data```와 ```next```로 명명하였다. ```next```는 다음 Node를 가리키기 위한 변수이다. 이때, 꼬리가 기리키는 것이 nil이기 때문에 ```next```의 타입은 옵셔널을 가진다. 
     
