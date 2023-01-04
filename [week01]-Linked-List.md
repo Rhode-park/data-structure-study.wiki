@@ -445,12 +445,247 @@ Head였던 320이 사라지고 6이 Head가 된 것을 볼 수 있다.
 ![](https://i.imgur.com/sDjZj5I.png)
     
 원래 마지막이었던 D가 사라지고 C가 Tail이 된다.
+```swift
+struct LinkedList<T> {
+    var head: Node<T>?
+    var tail: Node<T>?
+
+    var isEmpty: Bool {
+        return head == nil
+    }
+
+    mutating func push(_ data: T) {
+        head = Node(data: data, next: head)
+        if tail == nil {
+            tail = head
+        }
+    }
+    
+    func node(at index: Int) -> Node<T>? {
+        var currentIndex = 0
+        var currentNode = head
+        
+        while(currentNode != nil && currentIndex < index) {
+            currentNode = currentNode?.next
+            currentIndex += 1
+        }
+        return currentNode
+    }
+    
+    func insert(_ data: T, after node: Node<T>) {
+        node.next = Node(data: data, next: node.next)
+    }
+    
+    mutating func append(_ data: T) {
+        guard !isEmpty else {
+            push(data)
+            return
+        }
+        let node = Node(data: data)
+        tail!.next = node
+        tail = node
+    }
+    
+    mutating func pop() -> T? {
+        defer {
+            head = head?.next
+            if isEmpty {
+                tail = nil
+            }
+        }
+        return head?.data
+    }
+    
+    //여기서부터
+    mutating func removeLast() -> T? {
+        guard let head = head else {
+            return nil
+        }
+        guard head.next != nil else {
+            return pop()
+        }
+        var prev = head
+        var current = head
+        
+        while let next = current.next {
+            prev = current
+            current = next
+        }
+        prev.next = nil
+        tail = prev
+        return current.data
+    }
+    //여기까지
+    
+}
+```
+
+<details>
+<summary>node 사이의 연결성 보여주기</summary>
+    
+```swift
+extension LinkedList: CustomStringConvertible {
+    var description: String {
+        guard let head = head else {
+            return "Empty List"
+        }
+        return String(describing: head)
+    }
+}
+```
+</details>
+    
+```swift
+var list = LinkedList<Int>()
+list.push(9)
+list.push(6)
+list.push(320)
+list.append(28)
+list.append(96)
+
+let middleNode = list.node(at: 1)!
+
+list.insert(999, after: middleNode)
+
+list.pop()
+list.removeLast()
+
+
+print(list)  //6 ->999 ->9 ->28
+```
+Tail에 위치해있던 96이 사라지고 28이 새로운 Tail이 되었다.
     
 <br/>
     
 ### Remove After 구현하기
-ㅁ
+![](https://i.imgur.com/P2uLdLH.png)
 
+```swift
+struct LinkedList<T> {
+    var head: Node<T>?
+    var tail: Node<T>?
+
+    var isEmpty: Bool {
+        return head == nil
+    }
+
+    mutating func push(_ data: T) {
+        head = Node(data: data, next: head)
+        if tail == nil {
+            tail = head
+        }
+    }
+    
+    func node(at index: Int) -> Node<T>? {
+        var currentIndex = 0
+        var currentNode = head
+        
+        while(currentNode != nil && currentIndex < index) {
+            currentNode = currentNode?.next
+            currentIndex += 1
+        }
+        return currentNode
+    }
+    
+    func insert(_ data: T, after node: Node<T>) {
+        node.next = Node(data: data, next: node.next)
+    }
+    
+    mutating func append(_ data: T) {
+        guard !isEmpty else {
+            push(data)
+            return
+        }
+        let node = Node(data: data)
+        tail!.next = node
+        tail = node
+    }
+    
+    mutating func pop() -> T? {
+        defer {
+            head = head?.next
+            if isEmpty {
+                tail = nil
+            }
+        }
+        return head?.data
+    }
+    
+    mutating func removeLast() -> T? {
+        guard let head = head else {
+            return nil
+        }
+        guard head.next != nil else {
+            return pop()
+        }
+        var prev = head
+        var current = head
+        
+        while let next = current.next {
+            prev = current
+            current = next
+        }
+        prev.next = nil
+        tail = prev
+        return current.data
+    }
+    
+    //여기서부터
+    mutating func remove(after node: Node<T>) -> T? {
+        defer {
+            if node.next === tail {
+                tail = node
+            }
+            node.next = node.next?.next
+        }
+        return node.next?.data
+    }
+    //여기까지
+    
+}
+```
+
+<details>
+<summary>node 사이의 연결성 보여주기</summary>
+    
+```swift
+extension LinkedList: CustomStringConvertible {
+    var description: String {
+        guard let head = head else {
+            return "Empty List"
+        }
+        return String(describing: head)
+    }
+}
+```
+</details>
+    
+```swift
+var list = LinkedList<Int>()
+list.push(9)
+list.push(6)
+list.push(320)
+list.append(28)
+list.append(96)
+
+let middleNode = list.node(at: 1)!
+
+list.insert(999, after: middleNode)
+
+list.pop()
+list.removeLast()
+
+let index = 1
+let node = list.node(at: index - 1)!
+let removedValue = list.remove(after: node)
+
+
+print(list)  //6 ->9 ->28
+
+```
+1번째 노드인 6 뒤에 있는 999가 사라졌다. 
+    
+    
 <br/>
     
 ## 같이 해볼 활동
@@ -458,19 +693,21 @@ Head였던 320이 사라지고 6이 Head가 된 것을 볼 수 있다.
  - push, append를 사용하지 않고 노드 클래스를 만들어보세요!
  - "2 -> 0 -> 2 -> 3 -> 0 -> 1 -> 0 -> 4"가 출력되도록 해보세요!
     
-#### Step02: push, append, insert 사용하여 노드 클래스 구현하기
+#### Step02: push, append, insert를 사용하여 노드 클래스 구현하기
  - push, append, insert만을 사용해서 노드 클래스를 만들어보세요!
  - "2 -> 0 -> 2 -> 3 -> 0 -> 1 -> 0 -> 4"가 출력되도록 해보세요!
 
-#### Step03: pop, remove 사용하여 노드 클래스 구현하기
- - pop을 사용해서 step02의 노드 클래스를 수정해보세요!
+#### Step03: pop, removeLast를 사용하여 노드 클래스 구현하기
+ - pop, removeLast를 사용해서 step02의 노드 클래스를 수정해보세요!
  - "2 -> 3 -> 0 -> 1"가 출력되도록 해보세요!
 
-#### Step04: 
- - 으아아
+#### Step04: removeAfter를 사용하여 노드 클래스 구현하기
+ - removeAfter을 사용해서 step03의 노드 클래스르 수정해보세요!
+ - "2 -> 1"가 출력되도록 해보세요!
 
     
-<수정중..>
+<br/>
+<br/>
 
 
 
@@ -480,3 +717,4 @@ Head였던 320이 사라지고 6이 Head가 된 것을 볼 수 있다.
 [swift로 구현한 연결리스트(Linked List)](https://gimjinging.tistory.com/90)
 
 [[Swift] Linked List 구현](https://taeminator1.tistory.com/36)
+    
