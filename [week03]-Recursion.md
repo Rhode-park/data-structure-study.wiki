@@ -1,6 +1,10 @@
-# Recursion 재귀
+## Recursion 재귀
 ## 재귀란?
 * 함수가 직접 혹은 간접적으로 자신을 호출하는 프로세스(과정)을 의미함
+|장점|단점|
+|:--:|:--:|
+| * 코드가 간결해진다. | * 반복문 보다 더 많은 매모리 공간을 차지한다. |
+| * 그래프와 트리같은 자료구조의 경우에 사용이 용이하다. | 실행시간이 많이 길어지며, 반복문보다 디버깅 하기 어려워 진다. |
 
 ### 재귀함수의 구성
 ![](https://raw.githubusercontent.com/Rhode-park/data-structure-study/leonFather/image/1.png)
@@ -15,6 +19,7 @@ func increment(_ index: Int) {
 increment(0)		// <- Base case??? : No
 ```
 * 재귀함수의 올바른 동작을 위한 Recursive case는 가지고 있지만 Base case는 가지고 있지 않기 때문에 잘못 작성된 재귀함수이다.
+* 재귀 함수의 Base case가 없을 경우 스택에 해당 데이터가 무한으로 쌓이게 되고 이로 인해 스택오버플로우(Stack Over Flow)가 발생하게 된다.
 
 #### 올바른 재귀 함수
 ```swift
@@ -73,3 +78,105 @@ func power(number: Int, n: Int) -> Int {
 ```
 
 ![4](https://raw.githubusercontent.com/Rhode-park/data-structure-study/leonFather/image/4.png)
+
+## 꼬리재귀 함수 구현
+* 꼬리재귀함수는 기존 스택에 쌓이는 형태가 아닌 지속적으로 값을 리턴하면서 메모리를 효율적으로 사용하는 방법이다.
+```swift
+func TailFactorial(n: Int, answer: Int = 1) -> Int {
+    if n == 1 { return answer }
+    
+    return TailFactorial(n: n-1, answer: answer * n)
+}
+
+TailFactorial(n: 5)	// 120
+```
+
+* 다만, 스위프트는 참조타입의 메모리를 관리하는 ARC로 인해 꼬리재귀 함수가 제대로 동작을 안할 수 도있다.
+* 그렇기 때문에 트램폴린이라는 것을 사용한다.
+
+## 트램폴린
+> [꼬리재귀 최적화와 트램폴린 · Wireframe](https://soooprmx.com/%EA%BC%AC%EB%A6%AC%EC%9E%AC%EA%B7%80-%EC%B5%9C%EC%A0%81%ED%99%94%EC%99%80-%ED%8A%B8%EB%9E%A8%ED%8F%B4%EB%A6%B0/)
+> 
+> [Recursive Tail Calls and Trampolines in Swift - uraimo.com](https://www.uraimo.com/2016/05/05/recursive-tail-calls-and-trampolines-in-swift/)
+
+* 트램폴린은 함수를 호출하고 그 결과를 통해 다시 그 함수를 호출하는 식으로  트램폴린 처럼 점프하는 것을 의미한다.
+
+```swift
+enum Result<T> {
+    case Done(T)
+    case Call(() -> Result<T>)
+}
+
+func sum(n: Int, acc: Int = 0) -> Int {
+    func helper(n: Int, acc: Int) -> Result<Int> {
+        if n < 1 { return .Done(acc)}
+        
+        return .Call({helper(n: n - 1, acc: n + acc)})
+    }
+    
+    var res = helper(n: n, acc: acc)
+    repeat {
+        switch res {
+        case let .Done(r):
+            return r
+        case let .Call(f):
+            res = f()
+        }
+    } while true
+}
+```
+
+## 결론
+* 값을 지속적으로 더하는 함수(트램폴린, 꼬리재귀, 재귀함수) 코드 실행속도를 비교
+
+#### 트램폴린
+```swift
+enum Result<T> {
+    case Done(T)
+    case Call(() -> Result<T>)
+}
+
+func sumTrampoline(n: Int, acc: Int = 0) -> Int {
+    func helper(n: Int, acc: Int) -> Result<Int> {
+        if n < 1 { return .Done(acc)}
+        
+        return .Call({helper(n: n - 1, acc: n + acc)})
+    }
+    
+    var res = helper(n: n, acc: acc)
+    repeat {
+        switch res {
+        case let .Done(r):
+            return r
+        case let .Call(f):
+            res = f()
+        }
+    } while true
+}
+```
+
+#### 재귀
+```swift
+func sumRecursion(n: Int) -> Int {
+    if n == 1 {
+        return 1
+    }
+    
+    return n + sumRecursion(n: n-1)
+}
+```
+
+#### 꼬리재귀
+```swift
+func sumTail(n: Int, answer: Int = 0) -> Int {
+    if n == 0 {
+        return answer
+    }
+    
+    return sumTail(n: n-1, answer: answer + n)
+}
+```
+
+* 위 함수들을 비교하면 적은 수의 경우 재귀 >= 꼬리재귀 > 트램폴린의 속도를 가진다.
+* 다만 n의 값이 점점 커질경우 트램폴린 > 재귀 >= 꼬리재귀의 속도로 가진다.
+* n의 값이 엄청 커질 경우 재귀와 꼬리재귀는 스택오버플로우가 나타날 수도 있다.
