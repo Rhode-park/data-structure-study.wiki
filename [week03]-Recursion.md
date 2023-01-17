@@ -41,6 +41,7 @@ increment(1)
 
 ## 재귀함수의 동작
 * 위 올바른 재귀함수를 토대로 메모리를 그려보자
+
 ![2](https://raw.githubusercontent.com/Rhode-park/data-structure-study/leonFather/image/2.png)
 
 * 위와 같이 Stack메모리에 함수가 하나씩 Push되고 if문이 else가 될 때 즉 ```increment(10)```이 될 때까지 Stack메모리에 찰 것이다.
