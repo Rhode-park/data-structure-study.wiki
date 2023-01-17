@@ -180,6 +180,58 @@ func sumTail(n: Int, answer: Int = 0) -> Int {
 }
 ```
 
+#### 실행속도 비교
+```swift
+var start = CFAbsoluteTimeGetCurrent()
+let sumValue = sumTrampoline(n: 10)
+var diff = CFAbsoluteTimeGetCurrent() - start
+print(sumValue)
+print("트램폴린 : \(diff)")
+
+start = CFAbsoluteTimeGetCurrent()
+let sumRecursionValue = sumRecursion(n: 10)
+diff = CFAbsoluteTimeGetCurrent() - start
+print(sumRecursionValue)
+print("재귀함수 : \(diff)")
+
+start = CFAbsoluteTimeGetCurrent()
+let sumTailValue = sumTail(n: 10)
+diff = CFAbsoluteTimeGetCurrent() - start
+print(sumTailValue)
+print("꼬리재귀 : \(diff)")
+```
+
+* n = 10일 경우
+```
+55
+트램폴린 : 0.011335968971252441
+55
+재귀함수 : 4.100799560546875e-05
+55
+꼬리재귀 : 4.506111145019531e-05
+```
+
+* n = 100일 경우
+```
+5050
+트램폴린 : 0.03719604015350342
+5050
+재귀함수 : 0.00031495094299316406
+5050
+꼬리재귀 : 0.00031697750091552734
+```
+
+* n = 1000일 경우
+```
+트램폴린 : 0.0661400556564331
+500500
+재귀함수 : 0.002618074417114258
+500500
+꼬리재귀 : 0.0025980472564697266
+```
+
+* n = 70000 이상일 경우 재귀와 꼬리재귀는 오랜시간이 걸리거나 실행되지 않는다.(그러나 트램폴린의 경우 큰 수에도 상관없이 시간만 오래걸릴뿐이지 스택오버플로우는 걸리지 않는다.)
+
 * 위 함수들을 비교하면 적은 수의 경우 재귀 >= 꼬리재귀 > 트램폴린의 속도를 가진다.
 * 다만 n의 값이 점점 커질경우 트램폴린 > 재귀 >= 꼬리재귀의 속도로 가진다.
 * n의 값이 엄청 커질 경우 재귀와 꼬리재귀는 스택오버플로우가 나타날 수도 있다.
