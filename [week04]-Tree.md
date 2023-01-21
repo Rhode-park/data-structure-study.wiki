@@ -5,6 +5,7 @@
 
 <img src="https://i.imgur.com/ivs4kYP.png" width=350>
 <br>
+
 - 노드는 여러개의 **child** 노드를 가질 수 있음
 - 노드는 단 하나의 **Parent** 노드만을 가질 수 있음
 <br>
