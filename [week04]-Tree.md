@@ -1,8 +1,8 @@
+# 자료구조 스터디 자료 : [week04] Tree
+
 # :book: 트리란?
 노드 간의 계층(level)으로 이루어진 자료구조
-
 <img src="https://i.imgur.com/ivs4kYP.png" width=350>
-
 - 노드는 여러개의 **child** 노드를 가질 수 있음
 - 노드는 단 하나의 **Parent** 노드만을 가질 수 있음
 <br>
@@ -63,6 +63,18 @@ beverages.add(cold)
 
 # :book: 탐색
 
+## 💡깊이 우선 탐색과 너비 우선 탐색 비교
+
+
+
+| 깊이 우선 탐색 | 너비 우선 탐색 |
+| -------- | -------- |
+| 현재 정점에서 갈 수 있는 깊이의<br> 노드까지 들어가면서 탐색 | 현재 정점에 연결된 가까운<br> 점들부터 탐색 |
+|스택 또는 재귀함수로 구현| 큐를 이용해서 구현|
+
+### 💡시간복잡도
+두 방식 모두 조건 내의 모든 노드를 검색한다는 점에서 시간 복잡도는 동일함
+DFS와 BFS 둘 다 다음 노드가 방문하였는지를 확인하는 시간과 각 노드를 방문하는 시간을 합하면 된다.
 
 
 ## :point_right: 깊이 우선 탐색 (Depth First Traversal)
@@ -322,4 +334,5 @@ print("-end-")
     
 # reference
 [씩이 머릿속 - Tree](https://the-brain-of-sic2.tistory.com/24) <br>
+[튜나 개발일기](https://devuna.tistory.com/32) <br>
 [유데미](https://www.udemy.com/course/data-structures-and-algorithms-in-swift/learn/lecture/12156490#content)
