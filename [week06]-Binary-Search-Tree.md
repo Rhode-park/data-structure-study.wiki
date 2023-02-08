@@ -296,3 +296,6 @@ return true
 - 탐색속도가 빠르다
 - 일반적으로 시간복잡도는 n개의 노드를 가질때, O(logn) 을 가진다.
 - 그러나, 제대로 구현되지 않은 BST는 배열과 탐색시간이 O(n)으로 동일하다.
+
+## 참고
+[소스코드](https://github.com/Rhode-park/data-structure-study/tree/riji/Binary%20Search%20Trees)
