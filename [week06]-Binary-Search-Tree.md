@@ -110,6 +110,7 @@ extension BinarySearchTrees {
 **Array**
 
 <img src="https://i.imgur.com/CFQzXF2.png" width ="500">
+
 - 25가 삭제되면서 배열이 한칸씩 당기게 되면서 시간복잡도가 증가
 
 **BST**
