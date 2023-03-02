@@ -130,8 +130,8 @@ for i in 0..<numbers.count {
         if numbers[j] < numbers[minIndex] {
             minIndex = j
         }
-        numbers.swapAt(i, minIndex)
     }
+    numbers.swapAt(i, minIndex)
 }
 ```
 
