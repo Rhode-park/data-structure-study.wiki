@@ -82,8 +82,8 @@ struct Edge<T> {
 ### Graph, AdjacencyList 구현
 ``` swift
 protocol Graph {
-    
     associatedtype Element
+
     func createVertex(data: Element) -> Vertex<Element>
     func addDirectedEdge(from source: Vertex<Element>, to destination: Vertex<Element>, weight: Double?)
     func addUndirectedEdge(between source: Vertex<Element>, and destination: Vertex<Element>, weight: Double?)
